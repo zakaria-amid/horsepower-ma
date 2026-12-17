@@ -191,7 +191,7 @@ td{vertical-align:middle}
 .hp-hero-copy p{margin:8px 0 0;color:rgba(255,255,255,.88);font-size:15px}
 
 /* ---------- Cadran ---------- */
-.hp-dial{position:relative;z-index:2;height:250px;margin-top:-120px;overflow:hidden}
+.hp-dial{position:relative;z-index:2;height:270px;margin-top:-120px;overflow:hidden}
 .hp-dial-ring{position:absolute;left:50%;top:0;width:2200px;height:2200px;transform:translateX(-50%);border-radius:50%;
   background:#18191C;box-shadow:0 -2px 0 #FF3B2F,0 -14px 40px rgba(255,40,20,.45),inset 0 30px 60px rgba(0,0,0,.45)}
 .hp-dial-item{position:absolute;left:50%;top:50%;width:200px;margin-left:-100px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;

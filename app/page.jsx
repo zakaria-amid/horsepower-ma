@@ -91,7 +91,7 @@ export default async function HomePage() {
         <nav className="hp-dial" aria-label="Rubriques principales">
           <div className="hp-dial-ring">
             {DIAL.map((d, i) => (
-              <a key={d.n} href={d.href} className={i === 2 ? 'hp-dial-item main' : 'hp-dial-item'} style={{ '--a': `${(i - 2) * 15}deg` }}>
+              <a key={d.n} href={d.href} className={i === 2 ? 'hp-dial-item main' : 'hp-dial-item'} style={{ '--a': `${(i - 2) * 11}deg` }}>
                 <span className="hp-dial-n">{d.n}</span>
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d={d.icon} />
