@@ -58,6 +58,27 @@ function resizeToWebp(source, { maxSide, quality }) {
   });
 }
 
+// Vérifie qu'une image a bien un fond transparent (bords avec des pixels transparents)
+function hasTransparency(source) {
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(source, 0, 0, size, size);
+  const data = ctx.getImageData(0, 0, size, size).data;
+  let transparent = 0;
+  let edge = 0;
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      if (x > 2 && x < size - 3 && y > 2 && y < size - 3) continue;
+      edge += 1;
+      if (data[(y * size + x) * 4 + 3] < 200) transparent += 1;
+    }
+  }
+  return transparent / edge > 0.5;
+}
+
 export default function PhotoUploader({ modelId, slug, altBase, brandName }) {
   const router = useRouter();
   const inputRef = useRef(null);
@@ -65,6 +86,7 @@ export default function PhotoUploader({ modelId, slug, altBase, brandName }) {
   const [log, setLog] = useState([]);
   const [links, setLinks] = useState('');
   const [credit, setCredit] = useState(brandName ? `© ${brandName}` : '');
+  const [cutout, setCutout] = useState(false);
 
   async function processOne(file, index, label, meta = {}) {
     const push = (text, ok = true) => setLog((l) => [...l, { label, text, ok }]);
@@ -73,6 +95,8 @@ export default function PhotoUploader({ modelId, slug, altBase, brandName }) {
       if (file.size > MAX_INPUT) throw new Error('Image trop lourde (25 Mo maximum).');
 
       const source = await decode(file);
+      const isCutout = Boolean(meta.cutout) && hasTransparency(source);
+      if (meta.cutout && !isCutout) push('Fond non transparent : photo ajoutée comme photo normale (pas dans le héros).', false);
       const large = await resizeToWebp(source, LARGE);
       const thumb = await resizeToWebp(source, THUMB);
       if (source.close) source.close();
@@ -96,6 +120,7 @@ export default function PhotoUploader({ modelId, slug, altBase, brandName }) {
         alt: altBase,
         credit: meta.credit,
         sourceUrl: meta.sourceUrl,
+        cutout: isCutout,
       });
       const saved = Math.max(0, Math.round((1 - (large.blob.size + thumb.blob.size) / file.size) * 100));
       push(`${kb(file.size)} → ${kb(large.blob.size)} + miniature ${kb(thumb.blob.size)} (−${saved} %)`);
@@ -113,7 +138,7 @@ export default function PhotoUploader({ modelId, slug, altBase, brandName }) {
     setLog([]);
     let added = 0;
     for (const [index, file] of files.entries()) {
-      if (await processOne(file, index, file.name, { credit: credit.trim() || null })) added += 1;
+      if (await processOne(file, index, file.name, { credit: credit.trim() || null, cutout })) added += 1;
     }
     setBusy(false);
     if (inputRef.current) inputRef.current.value = '';
@@ -143,7 +168,7 @@ export default function PhotoUploader({ modelId, slug, altBase, brandName }) {
         }
         const blob = await res.blob();
         const file = new File([blob], 'import', { type: blob.type });
-        if (await processOne(file, index, label, { credit: credit.trim() || null, sourceUrl: link })) added += 1;
+        if (await processOne(file, index, label, { credit: credit.trim() || null, sourceUrl: link, cutout })) added += 1;
       } catch (err) {
         setLog((l) => [...l, { label, text: err?.message || 'Import impossible', ok: false }]);
       }
@@ -160,6 +185,11 @@ export default function PhotoUploader({ modelId, slug, altBase, brandName }) {
       <label className="field">
         Crédit photo (affiché sur le site)
         <input value={credit} onChange={(e) => setCredit(e.target.value)} maxLength={120} placeholder="© Marque, ou votre nom" />
+      </label>
+
+      <label className="check">
+        <input type="checkbox" checked={cutout} onChange={(e) => setCutout(e.target.checked)} />
+        Voiture détourée (PNG à fond transparent) — peut apparaître en grand dans le héros de l’accueil
       </label>
 
       <label className={busy ? 'dropzone busy' : 'dropzone'}>

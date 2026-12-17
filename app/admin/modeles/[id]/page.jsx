@@ -4,7 +4,7 @@ import VersionFields from '../../../../components/VersionFields';
 import PhotoUploader from '../../../../components/PhotoUploader';
 import { requireAdmin } from '../../../../lib/session';
 import { ensureSchema, q, BODY_TYPES, FUELS, STATUSES } from '../../../../lib/db';
-import { updateModel, createVersion, deleteVersion, deletePhoto, setCoverPhoto } from '../../actions';
+import { updateModel, createVersion, deleteVersion, deletePhoto, setCoverPhoto, toggleCutout } from '../../actions';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Modèle — Admin Horsepower.ma' };
@@ -106,13 +106,14 @@ export default async function ModelPage({ params, searchParams }) {
           <div className="photo-grid">
             {photos.map((p, i) => (
               <figure key={p.id} className={i === 0 ? 'photo cover' : 'photo'}>
-                <img src={p.thumb_url} alt={p.alt || `${model.brand_name} ${model.name}`} width={p.width ? 640 : undefined} loading="lazy" decoding="async" />
+                <img className={p.cutout ? 'cutout' : undefined} src={p.thumb_url} alt={p.alt || `${model.brand_name} ${model.name}`} width={p.width ? 640 : undefined} loading="lazy" decoding="async" />
                 <figcaption>
                   <span>
                     {i === 0 ? 'Photo principale · ' : ''}
                     {p.width}×{p.height} · {Math.round((p.bytes || 0) / 1024)} Ko
                   </span>
                   {p.credit && <span className="credit">{p.credit}</span>}
+                  {p.cutout && <span className="pill ok">Détourée · héros</span>}
                   <span className="photo-actions">
                     {i !== 0 && (
                       <form action={setCoverPhoto}>
@@ -121,6 +122,11 @@ export default async function ModelPage({ params, searchParams }) {
                         <button type="submit" className="link-btn">Mettre en principale</button>
                       </form>
                     )}
+                    <form action={toggleCutout}>
+                      <input type="hidden" name="id" value={p.id} />
+                      <input type="hidden" name="model_id" value={model.id} />
+                      <button type="submit" className="link-btn">{p.cutout ? 'Retirer du héros' : 'Marquer détourée'}</button>
+                    </form>
                     <details className="confirm">
                       <summary className="link-btn danger">Supprimer</summary>
                       <form action={deletePhoto}>

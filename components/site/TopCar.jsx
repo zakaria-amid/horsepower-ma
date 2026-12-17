@@ -1,52 +1,88 @@
-// Illustration originale : voiture de sport vue de dessus (aucune marque), en attendant une vraie photo.
+// Visuel du héros quand aucune photo détourée n'est disponible : compte-tours chromé (illustration originale).
+const CX = 320;
+const CY = 300;
+const R = 250;
+const START = 210; // degrés (0 = droite, sens trigonométrique inversé pour l'écran)
+const END = -30;
+
+function point(angleDeg, radius) {
+  const a = (angleDeg * Math.PI) / 180;
+  return [CX + radius * Math.cos(a), CY - radius * Math.sin(a)];
+}
+
+const TICKS = Array.from({ length: 41 }, (_, i) => {
+  const angle = START - ((START - END) * i) / 40;
+  const major = i % 5 === 0;
+  const [x1, y1] = point(angle, R - (major ? 34 : 18));
+  const [x2, y2] = point(angle, R - 4);
+  return { x1, y1, x2, y2, major, red: i >= 33 };
+});
+
+const LABELS = Array.from({ length: 9 }, (_, i) => {
+  const angle = START - ((START - END) * i) / 8;
+  const [x, y] = point(angle, R - 62);
+  return { x, y, n: i, red: i >= 7 };
+});
+
+function arc(radius, from, to) {
+  const [x1, y1] = point(from, radius);
+  const [x2, y2] = point(to, radius);
+  const large = from - to > 180 ? 1 : 0;
+  return `M${x1} ${y1}A${radius} ${radius} 0 ${large} 1 ${x2} ${y2}`;
+}
+
 export default function TopCar({ className }) {
+  const [nx, ny] = point(START - ((START - END) * 6.4) / 8, R - 40);
   return (
-    <svg className={className} viewBox="0 0 640 300" role="img" aria-label="Illustration d'une voiture de sport vue de dessus">
+    <svg className={className} viewBox="0 0 640 590" role="img" aria-label="Compte-tours Horsepower">
       <defs>
-        <linearGradient id="tc-body" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FF4A3D" />
-          <stop offset="0.45" stopColor="#E10600" />
-          <stop offset="1" stopColor="#7A0A0A" />
-        </linearGradient>
-        <linearGradient id="tc-shine" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id="tc-glass" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3A4450" />
-          <stop offset="0.5" stopColor="#0C0E12" />
-          <stop offset="1" stopColor="#1E242C" />
-        </linearGradient>
-        <radialGradient id="tc-shadow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#000" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#000" stopOpacity="0" />
+        <radialGradient id="tc-face" cx="0.5" cy="0.62" r="0.62">
+          <stop offset="0" stopColor="#2A2C31" />
+          <stop offset="0.75" stopColor="#111214" />
+          <stop offset="1" stopColor="#050506" />
         </radialGradient>
+        <linearGradient id="tc-chrome" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="0.45" stopColor="#B9BEC5" />
+          <stop offset="0.55" stopColor="#6C727A" />
+          <stop offset="1" stopColor="#E7EAEE" />
+        </linearGradient>
+        <linearGradient id="tc-needle" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#FF6A5E" />
+          <stop offset="1" stopColor="#E10600" />
+        </linearGradient>
+        <filter id="tc-glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="6" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
       </defs>
-      <ellipse cx="320" cy="162" rx="300" ry="120" fill="url(#tc-shadow)" />
-      {/* roues */}
-      <rect x="128" y="38" width="78" height="30" rx="10" fill="#0A0A0C" />
-      <rect x="128" y="232" width="78" height="30" rx="10" fill="#0A0A0C" />
-      <rect x="446" y="42" width="74" height="28" rx="10" fill="#0A0A0C" />
-      <rect x="446" y="230" width="74" height="28" rx="10" fill="#0A0A0C" />
-      {/* carrosserie */}
-      <path
-        d="M46 150c0-46 18-78 60-92 46-15 118-20 196-20 92 0 172 6 228 26 46 16 70 44 70 86s-24 70-70 86c-56 20-136 26-228 26-78 0-150-5-196-20-42-14-60-46-60-92z"
-        fill="url(#tc-body)"
-      />
-      <path d="M78 96c40-30 150-40 240-40s200 8 250 34" fill="none" stroke="url(#tc-shine)" strokeWidth="6" strokeLinecap="round" />
-      <path d="M78 204c40 30 150 40 240 40s200-8 250-34" fill="none" stroke="#000" strokeOpacity="0.25" strokeWidth="6" strokeLinecap="round" />
-      {/* cockpit */}
-      <path d="M220 92c40-12 108-14 150-6 30 6 50 30 50 64s-20 58-50 64c-42 8-110 6-150-6-24-8-36-30-36-58s12-50 36-58z" fill="url(#tc-glass)" />
-      <path d="M232 104c30-8 80-10 118-4" fill="none" stroke="#9FB3C8" strokeOpacity="0.55" strokeWidth="4" strokeLinecap="round" />
-      <path d="M420 112c26 10 40 22 40 38s-14 28-40 38" fill="none" stroke="#0C0E12" strokeWidth="10" strokeLinecap="round" />
-      {/* capot : prises d'air */}
-      <path d="M500 118l44 8M500 182l44-8" stroke="#5A0606" strokeWidth="5" strokeLinecap="round" />
-      {/* phares et feux */}
-      <path d="M582 98c10 12 14 30 14 52s-4 40-14 52" fill="none" stroke="#F2F2F0" strokeWidth="5" strokeLinecap="round" />
-      <path d="M58 110c-6 12-8 26-8 40s2 28 8 40" fill="none" stroke="#FF2A1A" strokeWidth="6" strokeLinecap="round" />
-      {/* rétroviseurs */}
-      <path d="M402 70l14-18h22l-6 20zM402 230l14 18h22l-6-20z" fill="#B00505" />
+
+      <circle cx={CX} cy={CY} r={R + 26} fill="url(#tc-chrome)" />
+      <circle cx={CX} cy={CY} r={R + 12} fill="url(#tc-face)" />
+      <path d={arc(R - 10, 15, END)} fill="none" stroke="#E10600" strokeWidth="14" opacity="0.9" />
+
+      {TICKS.map((t, i) => (
+        <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke={t.red ? '#FF3B2F' : '#E8EAED'} strokeWidth={t.major ? 5 : 2} strokeLinecap="round" />
+      ))}
+      {LABELS.map((l) => (
+        <text key={l.n} x={l.x} y={l.y + 12} textAnchor="middle" fontFamily="'Exo 2', sans-serif" fontWeight="800" fontSize="34" fill={l.red ? '#FF3B2F' : '#F2F2F2'}>
+          {l.n}
+        </text>
+      ))}
+
+      <text x={CX} y={CY + 70} textAnchor="middle" fontFamily="'Exo 2', sans-serif" fontWeight="700" fontSize="16" letterSpacing="4" fill="#8E9199">
+        × 1000 TR/MIN
+      </text>
+      <text x={CX} y={CY + 118} textAnchor="middle" fontFamily="'Exo 2', sans-serif" fontStyle="italic" fontWeight="900" fontSize="44" fill="#FFFFFF">
+        HP
+      </text>
+
+      <line x1={CX} y1={CY} x2={nx} y2={ny} stroke="url(#tc-needle)" strokeWidth="9" strokeLinecap="round" filter="url(#tc-glow)" />
+      <circle cx={CX} cy={CY} r="26" fill="url(#tc-chrome)" />
+      <circle cx={CX} cy={CY} r="12" fill="#111214" />
     </svg>
   );
 }

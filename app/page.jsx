@@ -2,7 +2,7 @@ import { SiteHeader, SiteFooter } from '../components/site/SiteChrome';
 import TopCar from '../components/site/TopCar';
 import ModelCard from '../components/site/ModelCard';
 import CarVisual from '../components/site/CarVisual';
-import { getBrands, getModels } from '../lib/public';
+import { getBrands, getModels, getHeroCar } from '../lib/public';
 
 export const revalidate = 300;
 
@@ -28,7 +28,7 @@ function pick(list, n) {
 }
 
 export default async function HomePage() {
-  const [brands, models] = await Promise.all([getBrands(), getModels()]);
+  const [brands, models, heroCar] = await Promise.all([getBrands(), getModels(), getHeroCar()]);
 
   const withPhoto = models.filter((m) => m.thumb_url);
   const heroModel = withPhoto[0] || null;
@@ -75,8 +75,13 @@ export default async function HomePage() {
             <i />
           </span>
           <div className="hp-hero-car">
-            {heroModel ? (
-              <img src={heroModel.thumb_url.replace('-s.webp', '-l.webp')} alt={`${heroModel.brand_name} ${heroModel.name}`} />
+            {heroCar ? (
+              <a href={`/neuf/${heroCar.brand_slug}/${heroCar.model_slug}`} className="hp-hero-cutout">
+                <img src={heroCar.url} alt={`${heroCar.brand_name} ${heroCar.model_name}`} />
+                <span className="hp-hero-tag">
+                  {heroCar.brand_name} {heroCar.model_name} →
+                </span>
+              </a>
             ) : (
               <TopCar className="hp-topcar" />
             )}

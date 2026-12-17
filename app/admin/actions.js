@@ -268,8 +268,8 @@ export async function addPhoto(input) {
   }
   const [{ next }] = await q('select coalesce(max(position) + 1, 0)::int as next from photos where model_id = $1', [modelId]);
   await q(
-    `insert into photos (model_id, url, thumb_url, width, height, bytes, thumb_bytes, original_bytes, alt, position, credit, source_url)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+    `insert into photos (model_id, url, thumb_url, width, height, bytes, thumb_bytes, original_bytes, alt, position, credit, source_url, cutout)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
     [
       modelId,
       input.url,
@@ -283,6 +283,7 @@ export async function addPhoto(input) {
       next,
       String(input.credit || '').slice(0, 120) || null,
       /^https?:\/\//i.test(String(input.sourceUrl || '')) ? String(input.sourceUrl).slice(0, 1000) : null,
+      input.cutout === true,
     ]
   );
   revalidatePath(`/admin/modeles/${modelId}`);
@@ -323,6 +324,21 @@ export async function setCoverPhoto(form) {
     target = back(`/admin/modeles/${modelId}`, 'ok', 'Photo principale mise à jour.');
   } catch (err) {
     target = back(`/admin/modeles/${modelId}`, 'erreur', explain(err, 'Impossible de changer la photo principale.'));
+  }
+  redirect(target);
+}
+
+export async function toggleCutout(form) {
+  await requireAdmin();
+  await ensureSchema();
+  const id = int(form, 'id');
+  const modelId = int(form, 'model_id');
+  let target = `/admin/modeles/${modelId}`;
+  try {
+    const rows = await q('update photos set cutout = not cutout where id = $1 returning cutout', [id]);
+    target = back(`/admin/modeles/${modelId}`, 'ok', rows[0]?.cutout ? 'Photo marquée comme détourée : elle peut apparaître dans le héros de l’accueil.' : 'Photo marquée comme non détourée.');
+  } catch (err) {
+    target = back(`/admin/modeles/${modelId}`, 'erreur', explain(err, 'Impossible de modifier la photo.'));
   }
   redirect(target);
 }

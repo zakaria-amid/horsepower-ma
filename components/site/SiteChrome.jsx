@@ -10,7 +10,7 @@ export function Logo({ light = true }) {
   return (
     <span className={light ? 'hp-logo' : 'hp-logo dark'}>
       <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
-        <path d="M4 20a10 10 0 1 1 20 0" fill="none" stroke="#E10600" strokeWidth="3" strokeLinecap="round" />
+        <path d="M4 20a10 10 0 1 1 20 0" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
         <path d="M14 18l6-7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
         <circle cx="14" cy="18" r="2.2" fill="currentColor" />
       </svg>
