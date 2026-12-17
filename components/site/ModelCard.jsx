@@ -5,21 +5,24 @@ export default function ModelCard({ m }) {
   const href = `/neuf/${m.brand_slug}/${m.slug}`;
   const title = `${m.brand_name} ${m.name}`;
   return (
-    <a href={href} className="pub-card">
-      <CarVisual src={m.thumb_url} alt={title} body={m.body_type} credit={m.credit} />
-      <span className="pub-card-body">
-        <span className="pub-kicker">{[m.body_type, m.fuel].filter(Boolean).join(' · ') || m.brand_name}</span>
-        <span className="pub-card-title">{title}</span>
-        <span className="pub-card-price">
-          {m.min_price ? (
-            <>
-              <span className="muted">Dès</span> <strong>{money(m.min_price)}</strong>
-            </>
-          ) : (
-            <span className="muted">Prix bientôt</span>
-          )}
+    <article className="hp-card">
+      <a href={href} className="hp-card-link" aria-label={`${title} : voir la fiche`}>
+        <CarVisual src={m.thumb_url} alt={title} body={m.body_type} credit={m.credit} />
+        <span className="hp-card-brand">{m.brand_name}</span>
+        <span className="hp-card-model">{m.name}</span>
+        <span className="hp-card-specs">
+          <span>
+            <b>Prix :</b> {m.min_price ? `Dès ${money(m.min_price)}` : 'Bientôt'}
+          </span>
+          <span>
+            <b>Type :</b> {m.body_type || '—'}
+          </span>
+          <span>
+            <b>Énergie :</b> {m.fuel || '—'}
+          </span>
         </span>
-      </span>
-    </a>
+        <span className="hp-card-btn">Voir la fiche</span>
+      </a>
+    </article>
   );
 }
